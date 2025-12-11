@@ -1,0 +1,1295 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Globalization;
+using System.Text;
+namespace UniversityManagementSystem
+{
+    // Класс для представления студента
+    public class Student
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public string Group { get; set; }
+        public DateTime DateOfBirth { get; set; }
+        public DateTime EnrollmentDate { get; set; }
+        public override string ToString()
+        {
+            return $"ID: {Id,-3} | {Name,-25} | Группа: {Group,-10} | Дата рождения: {DateOfBirth:dd.MM.yyyy} | Зачислен: {EnrollmentDate:dd.MM.yyyy}";
+        }
+    }
+    // Класс для представления преподавателя
+    public class Teacher
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public string Position { get; set; }
+        public string Phone { get; set; }
+        public decimal Salary { get; set; }
+        public DateTime HireDate { get; set; }
+        public override string ToString()
+        {
+            return $"ID: {Id,-3} | {Name,-25} | Должность: {Position,-15} | Телефон: {Phone,-12} | Зарплата: {Salary,10:C}";
+        }
+    }
+    // Класс для представления курса
+    public class Course
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public int TeacherId { get; set; }
+        public int Credits { get; set; }
+        public override string ToString()
+        {
+            return $"ID: {Id,-3} | {Name,-30} | Преподаватель ID: {TeacherId,-3} | Кредиты: {Credits,2}";
+        }
+    }
+    // Класс для представления расписания
+    public class ScheduleItem
+    {
+        public int Id { get; set; }
+        public string Group { get; set; }
+        public int CourseId { get; set; }
+        public DayOfWeek Day { get; set; }
+        public TimeSpan Time { get; set; }
+        public override string ToString()
+        {
+            return $"ID: {Id,-3} | Группа: {Group,-10} | Курс ID: {CourseId,-3} | День: {Day,-10} | Время: {Time:hh\\:mm}";
+        }
+    }
+    // Класс для представления оценки
+    public class Grade
+    {
+        public int StudentId { get; set; }
+        public int CourseId { get; set; }
+        public decimal Value { get; set; } // Оценка от 0 до 5, например
+        public DateTime Date { get; set; }
+        public override string ToString()
+        {
+            return $"Студент ID: {StudentId,-3} | Курс ID: {CourseId,-3} | Оценка: {Value:F1} | Дата: {Date:dd.MM.yyyy}";
+        }
+    }
+    // Главный класс приложения
+    public class UniversitySystem
+    {
+        private List<Student> students;
+        private List<Teacher> teachers;
+        private List<Course> courses;
+        private List<ScheduleItem> schedule;
+        private List<Grade> grades;
+        private int nextStudentId = 1;
+        private int nextTeacherId = 1;
+        private int nextCourseId = 1;
+        private int nextScheduleId = 1;
+        public UniversitySystem()
+        {
+            students = new List<Student>();
+            teachers = new List<Teacher>();
+            courses = new List<Course>();
+            schedule = new List<ScheduleItem>();
+            grades = new List<Grade>();
+            InitializeSampleData();
+        }
+        // Инициализация примерных данных
+        private void InitializeSampleData()
+        {
+            // Добавляем примеры студентов
+            students.Add(new Student { Id = nextStudentId++, Name = "Дэмиан Торн", Group = "Группа 1", DateOfBirth = new DateTime(2000, 1, 15), EnrollmentDate = DateTime.Now.AddYears(-2) });
+            students.Add(new Student { Id = nextStudentId++, Name = "Билли Лумис", Group = "Группа 1", DateOfBirth = new DateTime(2001, 3, 20), EnrollmentDate = DateTime.Now.AddYears(-2) });
+            students.Add(new Student { Id = nextStudentId++, Name = "Джейн Хоппер", Group = "Группа 2", DateOfBirth = new DateTime(1999, 5, 10), EnrollmentDate = DateTime.Now.AddYears(-3) });
+            students.Add(new Student { Id = nextStudentId++, Name = "Карл Граймс", Group = "Группа 2", DateOfBirth = new DateTime(1998, 9, 7), EnrollmentDate = DateTime.Now.AddYears(-1) });
+            students.Add(new Student { Id = nextStudentId++, Name = "Дейенерис Таргариен", Group = "Группа 3", DateOfBirth = new DateTime(2002, 4, 12), EnrollmentDate = DateTime.Now.AddYears(-1) });
+            students.Add(new Student { Id = nextStudentId++, Name = "Ангус Талли", Group = "Группа 3", DateOfBirth = new DateTime(2000, 9, 22), EnrollmentDate = DateTime.Now.AddYears(-2) });
+
+            // Добавляем примеры преподавателей
+            teachers.Add(new Teacher { Id = nextTeacherId++, Name = "Джонатан Мур", Position = "Профессор", Phone = "+7-900-123-45-27", Salary = 80000m, HireDate = new DateTime(2010, 9, 1) });
+            teachers.Add(new Teacher { Id = nextTeacherId++, Name = "Ганнибал Лектор", Position = "Доцент", Phone = "+7-900-274-56-78", Salary = 60000m, HireDate = new DateTime(2015, 9, 1) });
+            teachers.Add(new Teacher { Id = nextTeacherId++, Name = "Соул Гудман", Position = "Профессор", Phone = "+7-505-503-44-55", Salary = 75000m, HireDate = new DateTime(2012, 1, 15) });
+            teachers.Add(new Teacher { Id = nextTeacherId++, Name = "Шерлок Холмс", Position = "Доцент", Phone = "+7-900-555-18-90", Salary = 65000m, HireDate = new DateTime(2018, 3, 20) });
+            teachers.Add(new Teacher { Id = nextTeacherId++, Name = "Сэм Винчестер", Position = "Старший преподаватель", Phone = "+7-900-999-66-66", Salary = 90000m, HireDate = new DateTime(2005, 5, 19) });
+
+            // Добавляем примеры курсов
+            courses.Add(new Course { Id = nextCourseId++, Name = "Литература", TeacherId = 1, Credits = 5 });
+            courses.Add(new Course { Id = nextCourseId++, Name = "Философия", TeacherId = 2, Credits = 4 });
+            courses.Add(new Course { Id = nextCourseId++, Name = "Химия", TeacherId = 3, Credits = 6 });
+            courses.Add(new Course { Id = nextCourseId++, Name = "Криминалистика", TeacherId = 4, Credits = 5 });
+            courses.Add(new Course { Id = nextCourseId++, Name = "Астрономия", TeacherId = 5, Credits = 3 });
+
+            // Добавляем примеры расписания
+            schedule.Add(new ScheduleItem { Id = nextScheduleId++, Group = "Группа 1", CourseId = 1, Day = DayOfWeek.Monday, Time = new TimeSpan(9, 0, 0) });
+            schedule.Add(new ScheduleItem { Id = nextScheduleId++, Group = "Группа 1", CourseId = 2, Day = DayOfWeek.Tuesday, Time = new TimeSpan(10, 30, 0) });
+            schedule.Add(new ScheduleItem { Id = nextScheduleId++, Group = "Группа 2", CourseId = 3, Day = DayOfWeek.Wednesday, Time = new TimeSpan(11, 0, 0) });
+            schedule.Add(new ScheduleItem { Id = nextScheduleId++, Group = "Группа 2", CourseId = 4, Day = DayOfWeek.Thursday, Time = new TimeSpan(14, 0, 0) });
+            schedule.Add(new ScheduleItem { Id = nextScheduleId++, Group = "Группа 3", CourseId = 5, Day = DayOfWeek.Friday, Time = new TimeSpan(15, 30, 0) });
+
+            // Добавляем примеры оценок
+            grades.Add(new Grade { StudentId = 1, CourseId = 1, Value = 4.5m, Date = DateTime.Now.AddMonths(-1) });
+            grades.Add(new Grade { StudentId = 1, CourseId = 2, Value = 5.0m, Date = DateTime.Now.AddMonths(-1) });
+            grades.Add(new Grade { StudentId = 2, CourseId = 1, Value = 3.8m, Date = DateTime.Now.AddMonths(-1) });
+            grades.Add(new Grade { StudentId = 3, CourseId = 3, Value = 4.2m, Date = DateTime.Now.AddMonths(-2) });
+            grades.Add(new Grade { StudentId = 3, CourseId = 5, Value = 4.6m, Date = DateTime.Now.AddMonths(-2) });
+            grades.Add(new Grade { StudentId = 4, CourseId = 4, Value = 4.8m, Date = DateTime.Now.AddMonths(-1) });
+            grades.Add(new Grade { StudentId = 5, CourseId = 5, Value = 3.5m, Date = DateTime.Now.AddMonths(-3) });
+            grades.Add(new Grade { StudentId = 6, CourseId = 1, Value = 4.0m, Date = DateTime.Now.AddMonths(-1) });
+            grades.Add(new Grade { StudentId = 6, CourseId = 2, Value = 4.5m, Date = DateTime.Now.AddMonths(-1) });
+        }
+        // Главное меню
+        public void Run()
+        {
+            bool running = true;
+            while (running)
+            {
+                Console.Clear();
+                Console.WriteLine("════════════════════════════════════════════════════════════");
+                Console.WriteLine(" ИНФОРМАЦИОННАЯ СИСТЕМА УПРАВЛЕНИЯ УНИВЕРСИТЕТОМ");
+                Console.WriteLine("════════════════════════════════════════════════════════════");
+                Console.WriteLine();
+                Console.WriteLine("1. Управление студентами");
+                Console.WriteLine("2. Управление преподавателями");
+                Console.WriteLine("3. Управление курсами");
+                Console.WriteLine("4. Управление расписанием");
+                Console.WriteLine("5. Управление оценками");
+                Console.WriteLine("6. Отчёты и статистика");
+                Console.WriteLine("7. Выход");
+                Console.WriteLine();
+                Console.Write("Выберите пункт меню (1-7): ");
+                string choice = Console.ReadLine();
+                Console.WriteLine();
+                switch (choice)
+                {
+                    case "1":
+                        StudentManagement();
+                        break;
+                    case "2":
+                        TeacherManagement();
+                        break;
+                    case "3":
+                        CourseManagement();
+                        break;
+                    case "4":
+                        ScheduleManagement();
+                        break;
+                    case "5":
+                        GradeManagement();
+                        break;
+                    case "6":
+                        Reports();
+                        break;
+                    case "7":
+                        running = false;
+                        Console.WriteLine("До свидания!");
+                        break;
+                    default:
+                        Console.WriteLine("Неверный выбор. Нажмите Enter для продолжения...");
+                        Console.ReadLine();
+                        break;
+                }
+            }
+        }
+        // Управление студентами
+        private void StudentManagement()
+        {
+            bool managing = true;
+            while (managing)
+            {
+                Console.Clear();
+                Console.WriteLine("═══════════════════════════════════════════════════════");
+                Console.WriteLine(" УПРАВЛЕНИЕ СТУДЕНТАМИ");
+                Console.WriteLine("═══════════════════════════════════════════════════════");
+                Console.WriteLine();
+                Console.WriteLine("1. Просмотреть всех студентов");
+                Console.WriteLine("2. Добавить студента");
+                Console.WriteLine("3. Обновить данные студента");
+                Console.WriteLine("4. Удалить студента");
+                Console.WriteLine("5. Вернуться в главное меню");
+                Console.WriteLine();
+                Console.Write("Выберите действие (1-5): ");
+                string choice = Console.ReadLine();
+                Console.WriteLine();
+                switch (choice)
+                {
+                    case "1":
+                        ViewAllStudents();
+                        break;
+                    case "2":
+                        AddStudent();
+                        break;
+                    case "3":
+                        UpdateStudent();
+                        break;
+                    case "4":
+                        DeleteStudent();
+                        break;
+                    case "5":
+                        managing = false;
+                        break;
+                    default:
+                        Console.WriteLine("Неверный выбор.");
+                        Console.ReadLine();
+                        break;
+                }
+            }
+        }
+        private void ViewAllStudents()
+        {
+            Console.Clear();
+            Console.WriteLine("═══════════════════════════════════════════════════════════════════════════════════");
+            Console.WriteLine(" ВСЕ СТУДЕНТЫ");
+            Console.WriteLine("═══════════════════════════════════════════════════════════════════════════════════");
+            Console.WriteLine();
+            if (students.Count == 0)
+            {
+                Console.WriteLine("Студентов нет.");
+            }
+            else
+            {
+                var grouped = students.GroupBy(s => s.Group);
+                foreach (var group in grouped)
+                {
+                    Console.WriteLine($"\n📁 Группа: {group.Key}");
+                    Console.WriteLine(new string('-', 87));
+                    foreach (var student in group)
+                    {
+                        Console.WriteLine(student);
+                    }
+                }
+            }
+            Console.WriteLine("\nНажмите Enter для продолжения...");
+            Console.ReadLine();
+        }
+        private void AddStudent()
+        {
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine(" ДОБАВИТЬ СТУДЕНТА");
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine();
+            Console.Write("Введите ФИО: ");
+            string name = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                Console.WriteLine("ФИО не может быть пустым.");
+                Console.ReadLine();
+                return;
+            }
+            Console.Write("Введите группу: ");
+            string group = Console.ReadLine();
+            Console.Write("Введите дату рождения (dd.MM.yyyy): ");
+            if (!DateTime.TryParseExact(Console.ReadLine(), "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime dob))
+            {
+                Console.WriteLine("Неверная дата.");
+                Console.ReadLine();
+                return;
+            }
+            students.Add(new Student
+            {
+                Id = nextStudentId++,
+                Name = name,
+                Group = group,
+                DateOfBirth = dob,
+                EnrollmentDate = DateTime.Now
+            });
+            Console.WriteLine($"\n✓ Студент '{name}' успешно добавлен.");
+            Console.ReadLine();
+        }
+        private void UpdateStudent()
+        {
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine(" ОБНОВИТЬ ДАННЫЕ СТУДЕНТА");
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine();
+            Console.Write("Введите ID студента: ");
+            if (!int.TryParse(Console.ReadLine(), out int id))
+            {
+                Console.WriteLine("Неверный ID.");
+                Console.ReadLine();
+                return;
+            }
+            var student = students.FirstOrDefault(s => s.Id == id);
+            if (student == null)
+            {
+                Console.WriteLine("Студент не найден.");
+                Console.ReadLine();
+                return;
+            }
+            Console.WriteLine($"\nТекущие данные: {student}");
+            Console.WriteLine();
+            Console.Write("Введите новое ФИО (Enter для пропуска): ");
+            string name = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(name))
+                student.Name = name;
+            Console.Write("Введите новую группу (Enter для пропуска): ");
+            string group = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(group))
+                student.Group = group;
+            Console.Write("Введите новую дату рождения (dd.MM.yyyy, Enter для пропуска): ");
+            string dobInput = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(dobInput) && DateTime.TryParseExact(dobInput, "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime dob))
+                student.DateOfBirth = dob;
+            Console.WriteLine($"\n✓ Данные студента успешно обновлены.");
+            Console.ReadLine();
+        }
+        private void DeleteStudent()
+        {
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine(" УДАЛИТЬ СТУДЕНТА");
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine();
+            Console.Write("Введите ID студента: ");
+            if (!int.TryParse(Console.ReadLine(), out int id))
+            {
+                Console.WriteLine("Неверный ID.");
+                Console.ReadLine();
+                return;
+            }
+            var student = students.FirstOrDefault(s => s.Id == id);
+            if (student == null)
+            {
+                Console.WriteLine("Студент не найден.");
+                Console.ReadLine();
+                return;
+            }
+            Console.WriteLine($"\nВы уверены, что хотите удалить '{student.Name}'? (д/н): ");
+            if (Console.ReadLine().ToLower() == "д")
+            {
+                students.Remove(student);
+                grades.RemoveAll(g => g.StudentId == id);
+                Console.WriteLine("✓ Студент удалён.");
+            }
+            else
+            {
+                Console.WriteLine("✗ Удаление отменено.");
+            }
+            Console.ReadLine();
+        }
+        // Управление преподавателями
+        private void TeacherManagement()
+        {
+            bool managing = true;
+            while (managing)
+            {
+                Console.Clear();
+                Console.WriteLine("═══════════════════════════════════════════════════════");
+                Console.WriteLine(" УПРАВЛЕНИЕ ПРЕПОДАВАТЕЛЯМИ");
+                Console.WriteLine("═══════════════════════════════════════════════════════");
+                Console.WriteLine();
+                Console.WriteLine("1. Просмотреть всех преподавателей");
+                Console.WriteLine("2. Добавить преподавателя");
+                Console.WriteLine("3. Обновить данные преподавателя");
+                Console.WriteLine("4. Удалить преподавателя");
+                Console.WriteLine("5. Вернуться в главное меню");
+                Console.WriteLine();
+                Console.Write("Выберите действие (1-5): ");
+                string choice = Console.ReadLine();
+                Console.WriteLine();
+                switch (choice)
+                {
+                    case "1":
+                        ViewAllTeachers();
+                        break;
+                    case "2":
+                        AddTeacher();
+                        break;
+                    case "3":
+                        UpdateTeacher();
+                        break;
+                    case "4":
+                        DeleteTeacher();
+                        break;
+                    case "5":
+                        managing = false;
+                        break;
+                    default:
+                        Console.WriteLine("Неверный выбор.");
+                        Console.ReadLine();
+                        break;
+                }
+            }
+        }
+        private void ViewAllTeachers()
+        {
+            Console.Clear();
+            Console.WriteLine("═══════════════════════════════════════════════════════════════════════════════════");
+            Console.WriteLine(" ВСЕ ПРЕПОДАВАТЕЛИ");
+            Console.WriteLine("═══════════════════════════════════════════════════════════════════════════════════");
+            Console.WriteLine();
+            if (teachers.Count == 0)
+            {
+                Console.WriteLine("Преподавателей нет.");
+            }
+            else
+            {
+                foreach (var teacher in teachers)
+                {
+                    Console.WriteLine(teacher);
+                }
+                decimal totalSalaries = teachers.Sum(t => t.Salary);
+                Console.WriteLine();
+                Console.WriteLine($"Всего преподавателей: {teachers.Count}");
+                Console.WriteLine($"Общий фонд зарплаты: {totalSalaries:C}");
+            }
+            Console.WriteLine("\nНажмите Enter для продолжения...");
+            Console.ReadLine();
+        }
+        private void AddTeacher()
+        {
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine(" ДОБАВИТЬ ПРЕПОДАВАТЕЛЯ");
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine();
+            Console.Write("Введите ФИО: ");
+            string name = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                Console.WriteLine("ФИО не может быть пустым.");
+                Console.ReadLine();
+                return;
+            }
+            Console.Write("Введите должность: ");
+            string position = Console.ReadLine();
+            Console.Write("Введите телефон: ");
+            string phone = Console.ReadLine();
+            Console.Write("Введите зарплату: ");
+            if (!decimal.TryParse(Console.ReadLine(), out decimal salary) || salary < 0)
+            {
+                Console.WriteLine("Неверная зарплата.");
+                Console.ReadLine();
+                return;
+            }
+            teachers.Add(new Teacher
+            {
+                Id = nextTeacherId++,
+                Name = name,
+                Position = position,
+                Phone = phone,
+                Salary = salary,
+                HireDate = DateTime.Now
+            });
+            Console.WriteLine($"\n✓ Преподаватель '{name}' успешно добавлен.");
+            Console.ReadLine();
+        }
+        private void UpdateTeacher()
+        {
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine(" ОБНОВИТЬ ДАННЫЕ ПРЕПОДАВАТЕЛЯ");
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine();
+            Console.Write("Введите ID преподавателя: ");
+            if (!int.TryParse(Console.ReadLine(), out int id))
+            {
+                Console.WriteLine("Неверный ID.");
+                Console.ReadLine();
+                return;
+            }
+            var teacher = teachers.FirstOrDefault(t => t.Id == id);
+            if (teacher == null)
+            {
+                Console.WriteLine("Преподаватель не найден.");
+                Console.ReadLine();
+                return;
+            }
+            Console.WriteLine($"\nТекущие данные: {teacher}");
+            Console.WriteLine();
+            Console.Write("Введите новое ФИО (Enter для пропуска): ");
+            string name = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(name))
+                teacher.Name = name;
+            Console.Write("Введите новую должность (Enter для пропуска): ");
+            string position = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(position))
+                teacher.Position = position;
+            Console.Write("Введите новый телефон (Enter для пропуска): ");
+            string phone = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(phone))
+                teacher.Phone = phone;
+            Console.Write("Введите новую зарплату (Enter для пропуска): ");
+            string salaryInput = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(salaryInput) && decimal.TryParse(salaryInput, out decimal salary))
+                teacher.Salary = salary;
+            Console.WriteLine($"\n✓ Данные преподавателя успешно обновлены.");
+            Console.ReadLine();
+        }
+        private void DeleteTeacher()
+        {
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine(" УДАЛИТЬ ПРЕПОДАВАТЕЛЯ");
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine();
+            Console.Write("Введите ID преподавателя: ");
+            if (!int.TryParse(Console.ReadLine(), out int id))
+            {
+                Console.WriteLine("Неверный ID.");
+                Console.ReadLine();
+                return;
+            }
+            var teacher = teachers.FirstOrDefault(t => t.Id == id);
+            if (teacher == null)
+            {
+                Console.WriteLine("Преподаватель не найден.");
+                Console.ReadLine();
+                return;
+            }
+            Console.WriteLine($"\nВы уверены, что хотите удалить '{teacher.Name}'? (д/н): ");
+            if (Console.ReadLine().ToLower() == "д")
+            {
+                teachers.Remove(teacher);
+                courses.RemoveAll(c => c.TeacherId == id);
+                schedule.RemoveAll(s => courses.Any(c => c.Id == s.CourseId && c.TeacherId == id));
+                Console.WriteLine("✓ Преподаватель удалён.");
+            }
+            else
+            {
+                Console.WriteLine("✗ Удаление отменено.");
+            }
+            Console.ReadLine();
+        }
+        // Управление курсами
+        private void CourseManagement()
+        {
+            bool managing = true;
+            while (managing)
+            {
+                Console.Clear();
+                Console.WriteLine("═══════════════════════════════════════════════════════");
+                Console.WriteLine(" УПРАВЛЕНИЕ КУРСАМИ");
+                Console.WriteLine("═══════════════════════════════════════════════════════");
+                Console.WriteLine();
+                Console.WriteLine("1. Просмотреть все курсы");
+                Console.WriteLine("2. Добавить курс");
+                Console.WriteLine("3. Обновить курс");
+                Console.WriteLine("4. Удалить курс");
+                Console.WriteLine("5. Вернуться в главное меню");
+                Console.WriteLine();
+                Console.Write("Выберите действие (1-5): ");
+                string choice = Console.ReadLine();
+                Console.WriteLine();
+                switch (choice)
+                {
+                    case "1":
+                        ViewAllCourses();
+                        break;
+                    case "2":
+                        AddCourse();
+                        break;
+                    case "3":
+                        UpdateCourse();
+                        break;
+                    case "4":
+                        DeleteCourse();
+                        break;
+                    case "5":
+                        managing = false;
+                        break;
+                    default:
+                        Console.WriteLine("Неверный выбор.");
+                        Console.ReadLine();
+                        break;
+                }
+            }
+        }
+        private void ViewAllCourses()
+        {
+            Console.Clear();
+            Console.WriteLine("═══════════════════════════════════════════════════════════════════════════════════");
+            Console.WriteLine(" ВСЕ КУРСЫ");
+            Console.WriteLine("═══════════════════════════════════════════════════════════════════════════════════");
+            Console.WriteLine();
+            if (courses.Count == 0)
+            {
+                Console.WriteLine("Курсов нет.");
+            }
+            else
+            {
+                foreach (var course in courses)
+                {
+                    var teacher = teachers.FirstOrDefault(t => t.Id == course.TeacherId);
+                    string teacherName = teacher != null ? teacher.Name : "Не назначен";
+                    Console.WriteLine($"{course} | Преподаватель: {teacherName}");
+                }
+            }
+            Console.WriteLine("\nНажмите Enter для продолжения...");
+            Console.ReadLine();
+        }
+        private void AddCourse()
+        {
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine(" ДОБАВИТЬ КУРС");
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine();
+            Console.Write("Введите название курса: ");
+            string name = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                Console.WriteLine("Название не может быть пустым.");
+                Console.ReadLine();
+                return;
+            }
+            Console.Write("Введите ID преподавателя: ");
+            if (!int.TryParse(Console.ReadLine(), out int teacherId) || teachers.All(t => t.Id != teacherId))
+            {
+                Console.WriteLine("Неверный ID преподавателя.");
+                Console.ReadLine();
+                return;
+            }
+            Console.Write("Введите количество кредитов: ");
+            if (!int.TryParse(Console.ReadLine(), out int credits) || credits <= 0)
+            {
+                Console.WriteLine("Неверное количество кредитов.");
+                Console.ReadLine();
+                return;
+            }
+            courses.Add(new Course
+            {
+                Id = nextCourseId++,
+                Name = name,
+                TeacherId = teacherId,
+                Credits = credits
+            });
+            Console.WriteLine($"\n✓ Курс '{name}' успешно добавлен.");
+            Console.ReadLine();
+        }
+        private void UpdateCourse()
+        {
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine(" ОБНОВИТЬ КУРС");
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine();
+            Console.Write("Введите ID курса: ");
+            if (!int.TryParse(Console.ReadLine(), out int id))
+            {
+                Console.WriteLine("Неверный ID.");
+                Console.ReadLine();
+                return;
+            }
+            var course = courses.FirstOrDefault(c => c.Id == id);
+            if (course == null)
+            {
+                Console.WriteLine("Курс не найден.");
+                Console.ReadLine();
+                return;
+            }
+            Console.WriteLine($"\nТекущие данные: {course}");
+            Console.WriteLine();
+            Console.Write("Введите новое название (Enter для пропуска): ");
+            string name = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(name))
+                course.Name = name;
+            Console.Write("Введите новый ID преподавателя (Enter для пропуска): ");
+            string teacherInput = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(teacherInput) && int.TryParse(teacherInput, out int teacherId) && teachers.Any(t => t.Id == teacherId))
+                course.TeacherId = teacherId;
+            Console.Write("Введите новое количество кредитов (Enter для пропуска): ");
+            string creditsInput = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(creditsInput) && int.TryParse(creditsInput, out int credits))
+                course.Credits = credits;
+            Console.WriteLine($"\n✓ Курс успешно обновлён.");
+            Console.ReadLine();
+        }
+        private void DeleteCourse()
+        {
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine(" УДАЛИТЬ КУРС");
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine();
+            Console.Write("Введите ID курса: ");
+            if (!int.TryParse(Console.ReadLine(), out int id))
+            {
+                Console.WriteLine("Неверный ID.");
+                Console.ReadLine();
+                return;
+            }
+            var course = courses.FirstOrDefault(c => c.Id == id);
+            if (course == null)
+            {
+                Console.WriteLine("Курс не найден.");
+                Console.ReadLine();
+                return;
+            }
+            Console.WriteLine($"\nВы уверены, что хотите удалить '{course.Name}'? (д/н): ");
+            if (Console.ReadLine().ToLower() == "д")
+            {
+                courses.Remove(course);
+                schedule.RemoveAll(s => s.CourseId == id);
+                grades.RemoveAll(g => g.CourseId == id);
+                Console.WriteLine("✓ Курс удалён.");
+            }
+            else
+            {
+                Console.WriteLine("✗ Удаление отменено.");
+            }
+            Console.ReadLine();
+        }
+        // Управление расписанием
+        private void ScheduleManagement()
+        {
+            bool managing = true;
+            while (managing)
+            {
+                Console.Clear();
+                Console.WriteLine("═══════════════════════════════════════════════════════");
+                Console.WriteLine(" УПРАВЛЕНИЕ РАСПИСАНИЕМ");
+                Console.WriteLine("═══════════════════════════════════════════════════════");
+                Console.WriteLine();
+                Console.WriteLine("1. Просмотреть все расписание");
+                Console.WriteLine("2. Добавить элемент расписания");
+                Console.WriteLine("3. Обновить элемент расписания");
+                Console.WriteLine("4. Удалить элемент расписания");
+                Console.WriteLine("5. Вернуться в главное меню");
+                Console.WriteLine();
+                Console.Write("Выберите действие (1-5): ");
+                string choice = Console.ReadLine();
+                Console.WriteLine();
+                switch (choice)
+                {
+                    case "1":
+                        ViewAllSchedule();
+                        break;
+                    case "2":
+                        AddScheduleItem();
+                        break;
+                    case "3":
+                        UpdateScheduleItem();
+                        break;
+                    case "4":
+                        DeleteScheduleItem();
+                        break;
+                    case "5":
+                        managing = false;
+                        break;
+                    default:
+                        Console.WriteLine("Неверный выбор.");
+                        Console.ReadLine();
+                        break;
+                }
+            }
+        }
+        private void ViewAllSchedule()
+        {
+            Console.Clear();
+            Console.WriteLine("═══════════════════════════════════════════════════════════════════════════════════");
+            Console.WriteLine(" ВСЕ РАСПИСАНИЕ");
+            Console.WriteLine("═══════════════════════════════════════════════════════════════════════════════════");
+            Console.WriteLine();
+            if (schedule.Count == 0)
+            {
+                Console.WriteLine("Расписания нет.");
+            }
+            else
+            {
+                var grouped = schedule.GroupBy(s => s.Group);
+                foreach (var group in grouped)
+                {
+                    Console.WriteLine($"\n📁 Группа: {group.Key}");
+                    Console.WriteLine(new string('-', 87));
+                    foreach (var item in group.OrderBy(s => s.Day).ThenBy(s => s.Time))
+                    {
+                        var course = courses.FirstOrDefault(c => c.Id == item.CourseId);
+                        string courseName = course != null ? course.Name : "Неизвестно";
+                        Console.WriteLine($"{item} | Курс: {courseName}");
+                    }
+                }
+            }
+            Console.WriteLine("\nНажмите Enter для продолжения...");
+            Console.ReadLine();
+        }
+        private void AddScheduleItem()
+        {
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine(" ДОБАВИТЬ ЭЛЕМЕНТ РАСПИСАНИЯ");
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine();
+            Console.Write("Введите группу: ");
+            string group = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(group))
+            {
+                Console.WriteLine("Группа не может быть пустой.");
+                Console.ReadLine();
+                return;
+            }
+            Console.Write("Введите ID курса: ");
+            if (!int.TryParse(Console.ReadLine(), out int courseId) || courses.All(c => c.Id != courseId))
+            {
+                Console.WriteLine("Неверный ID курса.");
+                Console.ReadLine();
+                return;
+            }
+            Console.Write("Введите день недели (0-Воскресенье, 1-Понедельник, ... 6-Суббота): ");
+            if (!int.TryParse(Console.ReadLine(), out int dayInt) || dayInt < 0 || dayInt > 6)
+            {
+                Console.WriteLine("Неверный день.");
+                Console.ReadLine();
+                return;
+            }
+            DayOfWeek day = (DayOfWeek)dayInt;
+            Console.Write("Введите время (hh:mm): ");
+            if (!TimeSpan.TryParse(Console.ReadLine(), out TimeSpan time))
+            {
+                Console.WriteLine("Неверное время.");
+                Console.ReadLine();
+                return;
+            }
+            schedule.Add(new ScheduleItem
+            {
+                Id = nextScheduleId++,
+                Group = group,
+                CourseId = courseId,
+                Day = day,
+                Time = time
+            });
+            Console.WriteLine("\n✓ Элемент расписания успешно добавлен.");
+            Console.ReadLine();
+        }
+        private void UpdateScheduleItem()
+        {
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine(" ОБНОВИТЬ ЭЛЕМЕНТ РАСПИСАНИЯ");
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine();
+            Console.Write("Введите ID элемента расписания: ");
+            if (!int.TryParse(Console.ReadLine(), out int id))
+            {
+                Console.WriteLine("Неверный ID.");
+                Console.ReadLine();
+                return;
+            }
+            var item = schedule.FirstOrDefault(s => s.Id == id);
+            if (item == null)
+            {
+                Console.WriteLine("Элемент не найден.");
+                Console.ReadLine();
+                return;
+            }
+            Console.WriteLine($"\nТекущие данные: {item}");
+            Console.WriteLine();
+            Console.Write("Введите новую группу (Enter для пропуска): ");
+            string group = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(group))
+                item.Group = group;
+            Console.Write("Введите новый ID курса (Enter для пропуска): ");
+            string courseInput = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(courseInput) && int.TryParse(courseInput, out int courseId) && courses.Any(c => c.Id == courseId))
+                item.CourseId = courseId;
+            Console.Write("Введите новый день недели (0-6, Enter для пропуска): ");
+            string dayInput = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(dayInput) && int.TryParse(dayInput, out int dayInt) && dayInt >= 0 && dayInt <= 6)
+                item.Day = (DayOfWeek)dayInt;
+            Console.Write("Введите новое время (hh:mm, Enter для пропуска): ");
+            string timeInput = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(timeInput) && TimeSpan.TryParse(timeInput, out TimeSpan time))
+                item.Time = time;
+            Console.WriteLine($"\n✓ Элемент расписания успешно обновлён.");
+            Console.ReadLine();
+        }
+        private void DeleteScheduleItem()
+        {
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine(" УДАЛИТЬ ЭЛЕМЕНТ РАСПИСАНИЯ");
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine();
+            Console.Write("Введите ID элемента расписания: ");
+            if (!int.TryParse(Console.ReadLine(), out int id))
+            {
+                Console.WriteLine("Неверный ID.");
+                Console.ReadLine();
+                return;
+            }
+            var item = schedule.FirstOrDefault(s => s.Id == id);
+            if (item == null)
+            {
+                Console.WriteLine("Элемент не найден.");
+                Console.ReadLine();
+                return;
+            }
+            Console.WriteLine($"\nВы уверены, что хотите удалить элемент для группы '{item.Group}'? (д/н): ");
+            if (Console.ReadLine().ToLower() == "д")
+            {
+                schedule.Remove(item);
+                Console.WriteLine("✓ Элемент удалён.");
+            }
+            else
+            {
+                Console.WriteLine("✗ Удаление отменено.");
+            }
+            Console.ReadLine();
+        }
+        // Управление оценками
+        private void GradeManagement()
+        {
+            bool managing = true;
+            while (managing)
+            {
+                Console.Clear();
+                Console.WriteLine("═══════════════════════════════════════════════════════");
+                Console.WriteLine(" УПРАВЛЕНИЕ ОЦЕНКАМИ");
+                Console.WriteLine("═══════════════════════════════════════════════════════");
+                Console.WriteLine();
+                Console.WriteLine("1. Просмотреть все оценки");
+                Console.WriteLine("2. Добавить оценку");
+                Console.WriteLine("3. Обновить оценку");
+                Console.WriteLine("4. Удалить оценку");
+                Console.WriteLine("5. Вернуться в главное меню");
+                Console.WriteLine();
+                Console.Write("Выберите действие (1-5): ");
+                string choice = Console.ReadLine();
+                Console.WriteLine();
+                switch (choice)
+                {
+                    case "1":
+                        ViewAllGrades();
+                        break;
+                    case "2":
+                        AddGrade();
+                        break;
+                    case "3":
+                        UpdateGrade();
+                        break;
+                    case "4":
+                        DeleteGrade();
+                        break;
+                    case "5":
+                        managing = false;
+                        break;
+                    default:
+                        Console.WriteLine("Неверный выбор.");
+                        Console.ReadLine();
+                        break;
+                }
+            }
+        }
+        private void ViewAllGrades()
+        {
+            Console.Clear();
+            Console.WriteLine("═══════════════════════════════════════════════════════════════════════════════════");
+            Console.WriteLine(" ВСЕ ОЦЕНКИ");
+            Console.WriteLine("═══════════════════════════════════════════════════════════════════════════════════");
+            Console.WriteLine();
+            if (grades.Count == 0)
+            {
+                Console.WriteLine("Оценок нет.");
+            }
+            else
+            {
+                var groupedByStudent = grades.GroupBy(g => g.StudentId);
+                foreach (var group in groupedByStudent)
+                {
+                    var student = students.FirstOrDefault(s => s.Id == group.Key);
+                    string studentName = student != null ? student.Name : "Неизвестно";
+                    Console.WriteLine($"\n📁 Студент: {studentName} (ID: {group.Key})");
+                    Console.WriteLine(new string('-', 87));
+                    foreach (var grade in group)
+                    {
+                        var course = courses.FirstOrDefault(c => c.Id == grade.CourseId);
+                        string courseName = course != null ? course.Name : "Неизвестно";
+                        Console.WriteLine($"{grade} | Курс: {courseName}");
+                    }
+                }
+            }
+            Console.WriteLine("\nНажмите Enter для продолжения...");
+            Console.ReadLine();
+        }
+        private void AddGrade()
+        {
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine(" ДОБАВИТЬ ОЦЕНКУ");
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine();
+            Console.Write("Введите ID студента: ");
+            if (!int.TryParse(Console.ReadLine(), out int studentId) || students.All(s => s.Id != studentId))
+            {
+                Console.WriteLine("Неверный ID студента.");
+                Console.ReadLine();
+                return;
+            }
+            Console.Write("Введите ID курса: ");
+            if (!int.TryParse(Console.ReadLine(), out int courseId) || courses.All(c => c.Id != courseId))
+            {
+                Console.WriteLine("Неверный ID курса.");
+                Console.ReadLine();
+                return;
+            }
+            Console.Write("Введите оценку (0-5): ");
+            if (!decimal.TryParse(Console.ReadLine(), out decimal value) || value < 0 || value > 5)
+            {
+                Console.WriteLine("Неверная оценка.");
+                Console.ReadLine();
+                return;
+            }
+            grades.Add(new Grade
+            {
+                StudentId = studentId,
+                CourseId = courseId,
+                Value = value,
+                Date = DateTime.Now
+            });
+            Console.WriteLine("\n✓ Оценка успешно добавлена.");
+            Console.ReadLine();
+        }
+        private void UpdateGrade()
+        {
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine(" ОБНОВИТЬ ОЦЕНКУ");
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine();
+            Console.Write("Введите ID студента: ");
+            if (!int.TryParse(Console.ReadLine(), out int studentId))
+            {
+                Console.WriteLine("Неверный ID.");
+                Console.ReadLine();
+                return;
+            }
+            Console.Write("Введите ID курса: ");
+            if (!int.TryParse(Console.ReadLine(), out int courseId))
+            {
+                Console.WriteLine("Неверный ID.");
+                Console.ReadLine();
+                return;
+            }
+            var grade = grades.FirstOrDefault(g => g.StudentId == studentId && g.CourseId == courseId);
+            if (grade == null)
+            {
+                Console.WriteLine("Оценка не найдена.");
+                Console.ReadLine();
+                return;
+            }
+            Console.WriteLine($"\nТекущие данные: {grade}");
+            Console.WriteLine();
+            Console.Write("Введите новую оценку (0-5, Enter для пропуска): ");
+            string valueInput = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(valueInput) && decimal.TryParse(valueInput, out decimal value) && value >= 0 && value <= 5)
+                grade.Value = value;
+            Console.WriteLine($"\n✓ Оценка успешно обновлена.");
+            Console.ReadLine();
+        }
+        private void DeleteGrade()
+        {
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine(" УДАЛИТЬ ОЦЕНКУ");
+            Console.WriteLine("═══════════════════════════════════════════════════════");
+            Console.WriteLine();
+            Console.Write("Введите ID студента: ");
+            if (!int.TryParse(Console.ReadLine(), out int studentId))
+            {
+                Console.WriteLine("Неверный ID.");
+                Console.ReadLine();
+                return;
+            }
+            Console.Write("Введите ID курса: ");
+            if (!int.TryParse(Console.ReadLine(), out int courseId))
+            {
+                Console.WriteLine("Неверный ID.");
+                Console.ReadLine();
+                return;
+            }
+            var grade = grades.FirstOrDefault(g => g.StudentId == studentId && g.CourseId == courseId);
+            if (grade == null)
+            {
+                Console.WriteLine("Оценка не найдена.");
+                Console.ReadLine();
+                return;
+            }
+            Console.WriteLine($"\nВы уверены, что хотите удалить оценку {grade.Value} для студента ID {studentId}? (д/н): ");
+            if (Console.ReadLine().ToLower() == "д")
+            {
+                grades.Remove(grade);
+                Console.WriteLine("✓ Оценка удалена.");
+            }
+            else
+            {
+                Console.WriteLine("✗ Удаление отменено.");
+            }
+            Console.ReadLine();
+        }
+        // Отчёты и статистика
+        private void Reports()
+        {
+            bool viewing = true;
+            while (viewing)
+            {
+                Console.Clear();
+                Console.WriteLine("═══════════════════════════════════════════════════════");
+                Console.WriteLine(" ОТЧЁТЫ И СТАТИСТИКА");
+                Console.WriteLine("═══════════════════════════════════════════════════════");
+                Console.WriteLine();
+                Console.WriteLine("1. Отчёт по успеваемости студентов");
+                Console.WriteLine("2. Ведомости по результатам семестра");
+                Console.WriteLine("3. Расчёт стипендий");
+                Console.WriteLine("4. Отчёт по преподавателям и курсам");
+                Console.WriteLine("5. Вернуться в главное меню");
+                Console.WriteLine();
+                Console.Write("Выберите отчёт (1-5): ");
+                string choice = Console.ReadLine();
+                Console.WriteLine();
+                switch (choice)
+                {
+                    case "1":
+                        StudentPerformanceReport();
+                        break;
+                    case "2":
+                        SemesterResultsReport();
+                        break;
+                    case "3":
+                        ScholarshipCalculation();
+                        break;
+                    case "4":
+                        TeacherCourseReport();
+                        break;
+                    case "5":
+                        viewing = false;
+                        break;
+                    default:
+                        Console.WriteLine("Неверный выбор.");
+                        Console.ReadLine();
+                        break;
+                }
+            }
+        }
+        private void StudentPerformanceReport()
+        {
+            Console.Clear();
+            Console.WriteLine("═══════════════════════════════════════════════════════════════════════════════════");
+            Console.WriteLine(" ОТЧЁТ ПО УСПЕВАЕМОСТИ СТУДЕНТОВ");
+            Console.WriteLine("═══════════════════════════════════════════════════════════════════════════════════");
+            Console.WriteLine();
+            if (grades.Count == 0)
+            {
+                Console.WriteLine("Оценок нет.");
+            }
+            else
+            {
+                var studentAverages = grades.GroupBy(g => g.StudentId)
+                    .Select(group => new
+                    {
+                        StudentId = group.Key,
+                        Average = group.Average(g => g.Value),
+                        Count = group.Count()
+                    }).OrderByDescending(s => s.Average);
+                Console.WriteLine("Топ студентов по среднему баллу:");
+                foreach (var sa in studentAverages)
+                {
+                    var student = students.FirstOrDefault(s => s.Id == sa.StudentId);
+                    string name = student != null ? student.Name : "Неизвестно";
+                    Console.WriteLine($" {name,-25} Средний балл: {sa.Average:F2} | Оценок: {sa.Count}");
+                }
+            }
+            Console.WriteLine("\nНажмите Enter для продолжения...");
+            Console.ReadLine();
+        }
+        private void SemesterResultsReport()
+        {
+            Console.Clear();
+            Console.WriteLine("═══════════════════════════════════════════════════════════════════════════════════");
+            Console.WriteLine(" ВЕДОМОСТИ ПО РЕЗУЛЬТАТАМ СЕМЕСТРА");
+            Console.WriteLine("═══════════════════════════════════════════════════════════════════════════════════");
+            Console.WriteLine();
+            if (grades.Count == 0)
+            {
+                Console.WriteLine("Оценок нет.");
+            }
+            else
+            {
+                var groupedByGroup = students.GroupBy(s => s.Group);
+                foreach (var groupGroup in groupedByGroup)
+                {
+                    Console.WriteLine($"\n📁 Группа: {groupGroup.Key}");
+                    Console.WriteLine(new string('-', 87));
+                    foreach (var student in groupGroup)
+                    {
+                        var studentGrades = grades.Where(g => g.StudentId == student.Id);
+                        if (studentGrades.Any())
+                        {
+                            decimal avg = studentGrades.Average(g => g.Value);
+                            Console.WriteLine($" {student.Name,-25} Средний балл: {avg:F2}");
+                            foreach (var grade in studentGrades)
+                            {
+                                var course = courses.FirstOrDefault(c => c.Id == grade.CourseId);
+                                string courseName = course != null ? course.Name : "Неизвестно";
+                                Console.WriteLine($" - {courseName,-30} Оценка: {grade.Value:F1}");
+                            }
+                        }
+                        else
+                        {
+                            Console.WriteLine($" {student.Name,-25} Нет оценок");
+                        }
+                    }
+                }
+            }
+            Console.WriteLine("\nНажмите Enter для продолжения...");
+            Console.ReadLine();
+        }
+        private void ScholarshipCalculation()
+        {
+            Console.Clear();
+            Console.WriteLine("═══════════════════════════════════════════════════════════════════════════════════");
+            Console.WriteLine(" РАСЧЁТ СТИПЕНДИЙ");
+            Console.WriteLine("═══════════════════════════════════════════════════════════════════════════════════");
+            Console.WriteLine();
+            decimal baseScholarship = 5000m; // Базовая стипендия, можно настроить
+            if (grades.Count == 0)
+            {
+                Console.WriteLine("Оценок нет.");
+            }
+            else
+            {
+                Console.WriteLine("Стипендии (на основе среднего балла > 4.0):");
+                var studentAverages = grades.GroupBy(g => g.StudentId)
+                    .Select(group => new
+                    {
+                        StudentId = group.Key,
+                        Average = group.Average(g => g.Value)
+                    }).Where(s => s.Average > 4.0m);
+                foreach (var sa in studentAverages)
+                {
+                    var student = students.FirstOrDefault(s => s.Id == sa.StudentId);
+                    string name = student != null ? student.Name : "Неизвестно";
+                    decimal scholarship = baseScholarship * (sa.Average / 5.0m);
+                    Console.WriteLine($" {name,-25} Средний балл: {sa.Average:F2} | Стипендия: {scholarship:C}");
+                }
+            }
+            Console.WriteLine("\nНажмите Enter для продолжения...");
+            Console.ReadLine();
+        }
+        private void TeacherCourseReport()
+        {
+            Console.Clear();
+            Console.WriteLine("═══════════════════════════════════════════════════════════════════════════════════");
+            Console.WriteLine(" ОТЧЁТ ПО ПРЕПОДАВАТЕЛЯМ И КУРСАМ");
+            Console.WriteLine("═══════════════════════════════════════════════════════════════════════════════════");
+            Console.WriteLine();
+            if (teachers.Count == 0)
+            {
+                Console.WriteLine("Преподавателей нет.");
+            }
+            else
+            {
+                foreach (var teacher in teachers)
+                {
+                    var teacherCourses = courses.Where(c => c.TeacherId == teacher.Id);
+                    Console.WriteLine($"\n {teacher.Name} ({teacher.Position})");
+                    Console.WriteLine(new string('-', 87));
+                    if (teacherCourses.Any())
+                    {
+                        foreach (var course in teacherCourses)
+                        {
+                            Console.WriteLine($" - {course.Name,-30} Кредиты: {course.Credits}");
+                        }
+                    }
+                    else
+                    {
+                        Console.WriteLine(" Нет курсов");
+                    }
+                }
+            }
+            Console.WriteLine("\nНажмите Enter для продолжения...");
+            Console.ReadLine();
+        }
+    }
+    // Точка входа программы
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.OutputEncoding = Encoding.UTF8;
+            var system = new UniversitySystem();
+            system.Run();
+        }
+    }
+}
